@@ -40,14 +40,14 @@ t('Coordinate: input non validi',()=>{for(const s of ['Firenze','91, 10','10, 18
 
 /* ---- valutazione ---- */
 const A=C.defaultAssets();const get=id=>A.find(a=>a.id===id);
-const H=(o)=>Object.assign({t:0,temp:15,td:5,pr:0,code:1,ps:1013.25,cl:10,vis:20000,wind:10,dir:180,gust:15,cape:0,frz:3000,soil:null,p24:0},o);
-t('Shadow: verde / giallo / rosso sul vento (limite 37 km/h)',()=>{
-  const a=get('shadow');assert.strictEqual(C.evalHour(a,H({wind:20,gust:25})).status,0);
-  assert.strictEqual(C.evalHour(a,H({wind:30,gust:35})).status,1);   // > 75% del limite
-  assert.strictEqual(C.evalHour(a,H({wind:38,gust:40})).status,2);
+const H=(o)=>Object.assign({t:0,temp:15,td:5,pr:0,code:1,ps:1013.25,cl:10,vis:20000,wind:5,dir:180,gust:8,cape:0,frz:3000,soil:null,p24:0},o);
+t('Shadow: verde / giallo / rosso sul vento (limite 20 kt)',()=>{
+  const a=get('shadow');assert.strictEqual(C.evalHour(a,H({wind:11,gust:13})).status,0);
+  assert.strictEqual(C.evalHour(a,H({wind:16,gust:19})).status,1);   // > 75% del limite
+  assert.strictEqual(C.evalHour(a,H({wind:20.5,gust:22})).status,2);
 });
 t('Raffica: limite = 1,3 × vento medio, rosso se superato anche con vento medio basso',()=>{
-  const a=get('shadow');assert.strictEqual(a.gust,48);const ev=C.evalHour(a,H({wind:10,gust:60}));assert.strictEqual(ev.status,2);assert(ev.checks.find(c=>c.id==='gust'&&c.status===2));
+  const a=get('shadow');assert.strictEqual(a.gust,26);const ev=C.evalHour(a,H({wind:5,gust:32}));assert.strictEqual(ev.status,2);assert(ev.checks.find(c=>c.id==='gust'&&c.status===2));
 });
 t('Pioggia: giallo oltre il 75% del limite, rosso oltre il limite (UAV 2 mm/h)',()=>{
   const a=get('shadow');assert.strictEqual(C.evalHour(a,H({pr:1.6})).status,1);assert.strictEqual(C.evalHour(a,H({pr:2.1})).status,2);
@@ -72,7 +72,7 @@ t('Quota densità: ISA al livello del mare = 0 m; +15 °C ≈ +549 m',()=>{
 });
 t('Umidità relativa',()=>{assert(Math.abs(C.rh({temp:20,td:20})-100)<0.01);assert(C.rh({temp:20,td:10})>50&&C.rh({temp:20,td:10})<53);});
 t('Finestra: peggiore delle ore, fattore limitante con orario',()=>{
-  const a=get('shadow');const hrs=[H({t:0,wind:10}),H({t:3600,wind:20}),H({t:7200,wind:40,gust:45}),H({t:10800,wind:12})];
+  const a=get('shadow');const hrs=[H({t:0,wind:5}),H({t:3600,wind:11}),H({t:7200,wind:22,gust:24}),H({t:10800,wind:6})];
   const w=C.evalWindow(a,hrs,0,3);assert.strictEqual(w.status,2);assert.strictEqual(w.factors[0].id,'wind');assert.strictEqual(w.factors[0].tExt,7200);assert.strictEqual(w.factors[0].n2,1);
   const w2=C.evalWindow(a,hrs,0,1);assert.strictEqual(w2.status,0);
 });
@@ -129,13 +129,13 @@ t('Limiti con fonte: ogni riferimento esiste, ogni limite A/B/C ha una fonte, gl
   for(const [id,r] of Object.entries(C.REFS)){assert('ABC'.includes(r.t));assert(/^https:\/\//.test(r.url),id);}
 });
 t('Conversioni dai nodi e dai m/s: mai sopra il valore della fonte (arrotondamento per difetto)',()=>{
-  const le=(id,k,kt)=>assert(get(id)[k]<=kt*KT+1e-9&&get(id)[k]>kt*KT-1,id+' '+k+' '+get(id)[k]+' vs '+kt*KT);
+  const le=(id,k,kt)=>assert(get(id)[k]===kt,id+' '+k+' '+get(id)[k]+' vs '+kt);
   le('lpers','wind',13);le('lpers','gust',13);le('lmat','wind',13);le('lmatq','wind',17);le('lcds','wind',20);
   le('scaneagle','wind',30);le('scaneagle','gust',40);le('ch47','wind',45);
-  assert(get('bramor').wind<=12*3.6&&get('bramor').wind>12*3.6-1);assert.strictEqual(get('strix').wind,25);
+  assert(C.ktToMs(get('bramor').wind)<=12&&C.ktToMs(get('bramor').wind)>11.9);assert.strictEqual(get('strix').wind,13.4);assert(13.4*KT<=25);
 });
-t('Limiti ridotti rispetto all\'app originale (Bramor 55→43, Strix 40→25, ScanEagle 65→55, CH47 90→83) e niente raffica oltre il vento massimo per Bramor e Strix',()=>{
-  assert(get('bramor').wind<55&&get('strix').wind<40&&get('scaneagle').wind<65&&get('ch47').wind<90);
+t('Limiti ridotti rispetto all\'app originale (in kt: Bramor 29,7→23,3, Strix 21,6→13,4, ScanEagle 35,1→30, CH47 48,6→45) e niente raffica oltre il vento massimo per Bramor e Strix',()=>{
+  assert(get('bramor').wind<29&&get('strix').wind<21&&get('scaneagle').wind<35&&get('ch47').wind<48);
   assert(get('bramor').gust<=get('bramor').wind&&get('strix').gust<=get('strix').wind);
 });
 t('Temperature dei costruttori: NH90 −40/+50, ScanEagle −20/+45, Bramor −25/+50; livello e fonte',()=>{
@@ -147,14 +147,27 @@ t('Valori senza fonte restano non verificati (D): Shadow, Raven, Sixton, Falco, 
   assert.strictEqual(C.tier(get('shadow'),'tmin'),null);
 });
 t('Aviolancio personale: la raffica pesa come il vento (13 kt, raffiche incluse)',()=>{
-  const a=get('lpers');assert.strictEqual(C.evalHour(a,H({wind:10,gust:30})).status,2);assert.strictEqual(C.evalHour(a,H({wind:10,gust:14})).status,0);
+  const a=get('lpers');assert.strictEqual(C.evalHour(a,H({wind:5,gust:14})).status,2);assert.strictEqual(C.evalHour(a,H({wind:5,gust:8})).status,0);
+});
+
+/* ---- unità del vento ---- */
+t('Vento in nodi: km/h, m/s e mph dichiarati in hourly_units sono convertiti, anche per i membri; nodi e altre grandezze invariati',()=>{
+  const time=[0,3600],mk=(u,v)=>({hourly_units:{wind_speed_10m:u,wind_gusts_10m:u,wind_speed_10m_member01:u},hourly:{time,wind_speed_10m:[v,null],wind_gusts_10m:[v,v],wind_speed_10m_member01:[v,v],temperature_2m:[18.52,18.52]}});
+  for(const [u,v] of [['kn',20],['km/h',37.04],['m/s',20*1852/3600],['mp/h',37.04/1.609344]]){
+    const d=C.parseForecast(mk(u,v)),e=C.parseEnsemble(mk(u,v));
+    assert(Math.abs(d.hours[0].wind-20)<1e-9&&Math.abs(d.hours[0].gust-20)<1e-9,u+' '+d.hours[0].wind);assert.strictEqual(d.hours[1].wind,null);assert.strictEqual(d.hours[0].temp,18.52);
+    for(const m of e.members)if(m.wind)assert(Math.abs(m.wind[0]-20)<1e-9,u);
+  }
+  assert.throws(()=>C.parseForecast(mk('Bft',5)),/Bft/);
+  assert(Math.abs(C.ktToMs(20)-10.2889)<1e-3);
+  assert.strictEqual(JSON.stringify(C.kmhLimitsToKt({wind:37,gust:null,rain:37})),'{"wind":20,"gust":null,"rain":37}');
 });
 
 /* ---- estrazione limiti da testo ---- */
-t('Estrazione: vento e raffica distinti nella stessa frase, nodi → km/h per difetto, temperatura da intervallo con meno Unicode',()=>{
+t('Estrazione: vento e raffica distinti nella stessa frase, nodi invariati, temperatura da intervallo con meno Unicode',()=>{
   const r=C.extractLimits('The Raven can operate in winds up to 20 knots and gusts of 25 knots. It operates in temperatures from −20 °C to +49 °C. The aircraft can fly in light rain up to 5 mm/h.');
   const g=k=>r.filter(x=>x.k===k).map(x=>x.v);
-  assert.strictEqual(JSON.stringify(g('wind')),'[37]');assert.strictEqual(JSON.stringify(g('gust')),'[46]');assert.strictEqual(JSON.stringify(g('tmin')),'[-20]');assert.strictEqual(JSON.stringify(g('tmax')),'[49]');assert.strictEqual(JSON.stringify(g('rain')),'[5]');
+  assert.strictEqual(JSON.stringify(g('wind')),'[20]');assert.strictEqual(JSON.stringify(g('gust')),'[25]');assert.strictEqual(JSON.stringify(g('tmin')),'[-20]');assert.strictEqual(JSON.stringify(g('tmax')),'[49]');assert.strictEqual(JSON.stringify(g('rain')),'[5]');
 });
 t('Estrazione: velocità del velivolo, galleria del vento e frasi senza limiti non producono proposte',()=>{
   assert.strictEqual(C.extractLimits('Maximum speed is 81 km/h. A wind tunnel test reached 60 knots. The airspeed was 120 kt in winds.').length,0);
@@ -163,8 +176,8 @@ t('Estrazione: velocità del velivolo, galleria del vento e frasi senza limiti n
 });
 t('Estrazione: m/s, mph e gradi Fahrenheit; preselezione del valore più restrittivo',()=>{
   const r=C.extractLimits('Il velivolo può operare con vento fino a 15 m/s. Operations are limited to winds below 15 mph. The system operates from -4 °F to 122 °F. It can operate down to -10 °C.');
-  assert.strictEqual(JSON.stringify(r.filter(x=>x.k==='wind').map(x=>x.v)),'[54,24]');
-  assert.strictEqual(JSON.stringify(r.filter(x=>x.k==='wind'&&x.sel).map(x=>x.v)),'[24]');
+  assert.strictEqual(JSON.stringify(r.filter(x=>x.k==='wind').map(x=>x.v)),'[29.1,13]');
+  assert.strictEqual(JSON.stringify(r.filter(x=>x.k==='wind'&&x.sel).map(x=>x.v)),'[13]');
   assert.strictEqual(JSON.stringify(r.filter(x=>x.k==='tmin'&&x.sel).map(x=>x.v)),'[-10]');
   assert.strictEqual(JSON.stringify(r.filter(x=>x.k==='tmax').map(x=>x.v)),'[50]');
 });
@@ -221,7 +234,7 @@ t('alias: nessun nome o alias ambiguo tra assetti diversi',()=>{
 t('catalogo: coerenza di livelli, fonti e unità (JUMP 20)',()=>{
   const j=cat.find(c=>c.id==='jump20');assert(j);
   assert.strictEqual(j.lim.da[0],5180);assert.strictEqual(j.lim.da[1],'A');assert(17000*0.3048>=5180&&17000*0.3048<5190);
-  assert.strictEqual(j.lim.wind[0],37);assert.strictEqual(j.lim.wind[1],'C');assert(20*1.852>=37&&20*1.852<38);
+  assert.strictEqual(j.lim.wind[0],20);assert.strictEqual(j.lim.wind[1],'C');
   assert.strictEqual(j.lim.gust[1],'D');assert(!('tmin' in j.lim)&&!('tmax' in j.lim),'temperature non pubblicate: nessun valore inventato');
   for(const [k,[v,tt]] of Object.entries(j.lim)){assert(C.LIMIT_FIELDS.includes(k));assert(Number.isFinite(v));assert('ABCD'.includes(tt));}
   assert(j.src.every(r=>/^https:\/\//.test(r.url)&&r.label.it&&r.label.en));assert(j.note.it&&j.note.en&&j.maker.it&&j.maker.en);

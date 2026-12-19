@@ -5,13 +5,13 @@ const file='file://'+path.resolve(process.argv[2]);const outDir=process.argv[3];
 const now=Math.floor(Date.now()/1000),day0=Math.floor(now/86400)*86400;
 function base(days){const t0=day0-2*86400,n=(days+2)*24,time=[];for(let i=0;i<n;i++)time.push(t0+i*3600);return {time,n};}
 const calmDet={temperature_2m:()=>15,dew_point_2m:()=>8,precipitation:()=>0,weather_code:()=>1,surface_pressure:()=>1013,cloud_cover_low:()=>10,visibility:()=>24000,wind_speed_10m:()=>8,wind_direction_10m:()=>200,wind_gusts_10m:()=>12,cape:()=>100,freezing_level_height:()=>3200,is_day:()=>1};
-function det(days,vars){const {time,n}=base(days),h={time};for(const v of vars)if(calmDet[v])h[v]=Array.from({length:n},()=>calmDet[v]());return {latitude:43.8,longitude:11.3,elevation:56,utc_offset_seconds:0,timezone:'GMT',timezone_abbreviation:'GMT',hourly:h};}
+function det(days,vars){const {time,n}=base(days),h={time};for(const v of vars)if(calmDet[v])h[v]=Array.from({length:n},()=>calmDet[v]());return {latitude:43.8,longitude:11.3,elevation:56,utc_offset_seconds:0,timezone:'GMT',timezone_abbreviation:'GMT',hourly_units:{wind_speed_10m:'km/h',wind_gusts_10m:'km/h'},hourly:h};}
 function ens(days,vars,storm){
   const {time,n}=base(days),h={time};
   for(const v of vars){h[v]=Array.from({length:n},()=>calmDet[v]?calmDet[v]():0);
     for(let m=1;m<=40;m++){const k=String(m).padStart(2,'0'),hot=storm&&m<=30;
       h[v+'_member'+k]=Array.from({length:n},()=>v==='wind_gusts_10m'?(hot?50+m%5:12):v==='wind_speed_10m'?(hot?30:8):calmDet[v]());}}
-  return {latitude:43.8,longitude:11.3,hourly:h};
+  return {latitude:43.8,longitude:11.3,hourly_units:{wind_speed_10m:'km/h',wind_gusts_10m:'km/h'},hourly:h};
 }
 (async()=>{
   const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'/usr/bin/google-chrome',args:['--no-sandbox']});

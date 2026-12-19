@@ -17,7 +17,7 @@ function det(days,vars){
     wind_gusts_10m:i=>1.4*(12+8*Math.sin(rel(i)/6)+((rel(i)>=30&&rel(i)<=36)?28:0)),cape:i=>300,freezing_level_height:i=>3200,is_day:i=>1
   };
   for(const v of vars){if(f[v])h[v]=Array.from({length:n},(_,i)=>f[v](i));else if(v.startsWith('soil_moisture'))h[v]=Array.from({length:n},(_,i)=>0.30);}
-  return {latitude:43.8,longitude:11.3,elevation:56,utc_offset_seconds:3600,timezone:'Europe/Rome',timezone_abbreviation:'GMT+1',hourly:h};
+  return {latitude:43.8,longitude:11.3,elevation:56,utc_offset_seconds:3600,timezone:'Europe/Rome',timezone_abbreviation:'GMT+1',hourly_units:{wind_speed_10m:'km/h',wind_gusts_10m:'km/h'},hourly:h};
 }
 function ens(days,vars,members=40){
   const base=det(days,vars),h={time:base.hourly.time};let seed=7;const rnd=()=>{seed=(seed*1664525+1013904223)%4294967296;return seed/4294967296;};
@@ -26,7 +26,7 @@ function ens(days,vars,members=40){
     for(let m=1;m<=members;m++){const k=String(m).padStart(2,'0'),off=(rnd()-0.5);
       h[v+'_member'+k]=base.hourly[v].map(x=>{if(v==='wind_speed_10m'||v==='wind_gusts_10m')return Math.max(0,x*(1+off*0.7));if(v==='precipitation')return Math.max(0,x*(1+off));if(v==='weather_code')return x;if(v==='visibility')return x*(1+off*0.3);return x+off*3;});}
   }
-  return {latitude:43.8,longitude:11.3,hourly:h};
+  return {latitude:43.8,longitude:11.3,hourly_units:{wind_speed_10m:'km/h',wind_gusts_10m:'km/h'},hourly:h};
 }
 
 (async()=>{
@@ -112,7 +112,7 @@ function ens(days,vars,members=40){
     // modello di partenza + virgola decimale
     await page.fill('#naName','UAV Prova X');
     await page.selectOption('#naFrom','bramor');
-    chk((await page.inputValue('#na_wind'))==='43'&&(await page.inputValue('#na_tmin'))==='-25','il modello di partenza copia i limiti del Bramor');
+    chk((await page.inputValue('#na_wind'))==='23.3'&&(await page.inputValue('#na_tmin'))==='-25','il modello di partenza copia i limiti del Bramor');
     await page.fill('#na_wind','30,5');await page.fill('#na_gust','45');
     await page.click('#naSave');
     chk(!(await page.isVisible('#addForm')),'modulo chiuso dopo il salvataggio');
@@ -148,6 +148,7 @@ function ens(days,vars,members=40){
     await page.click('#btnExp');
     const txt=await page.inputValue('#exch');const ex=JSON.parse(txt);
     chk(ex.custom.length===1&&ex.custom[0].name==='UAV Prova Y'&&!('id' in ex.custom[0]),'esportazione: un assetto, senza id');
+    chk(ex.windUnit==='kt'&&ex.custom[0].limits.wind===30.5,'esportazione in nodi, con unità dichiarata');
     // il ripristino conserva gli assetti aggiunti
     await page.click('#btnReset');
     chk((await page.$$eval('#asset option',o=>o.length))===19,'«Ripristina» non cancella gli assetti aggiunti');
@@ -249,12 +250,12 @@ function ens(days,vars,members=40){
     await page.uncheck('#naProps input[data-p]:nth-of-type(1) >> nth=4');
     await page.click('#naApply');
     const v=await page.evaluate(()=>['wind','gust','tmin','tmax','rain'].map(k=>document.getElementById('na_'+k).value).join('|'));
-    chk(v==='37|46|-20|49|','valori convertiti e inseriti (20 kn→37, 25 kn→46, −20/+49 °C), pioggia esclusa: '+v);
+    chk(v==='20|25|-20|49|','valori convertiti e inseriti (20 kn→20, 25 kn→25, −20/+49 °C), pioggia esclusa: '+v);
     chk(/Da Wikipedia \(en\)/.test(await page.inputValue('#naNote')),'la nota riporta la fonte Wikipedia');
     await page.evaluate(()=>document.getElementById('addForm').scrollIntoView());await page.screenshot({path:path.join(outDir,'lookup_mobile.png')});
     await page.fill('#naName','Zephyr Raven X');await page.click('#naSave');
     const st=JSON.parse(await page.evaluate(()=>localStorage.getItem('meteoOps.v2'))).custom[0];
-    chk(st.limits.wind===37&&st.limits.gust===46&&st.limits.tmin===-20&&st.limits.tmax===49&&st.limits.rain===undefined,'assetto salvato con i valori proposti e confermati');
+    chk(st.limits.wind===20&&st.limits.gust===25&&st.limits.tmin===-20&&st.limits.tmax===49&&st.limits.rain===undefined,'assetto salvato con i valori proposti e confermati');
     // nessuna pagina / pagina senza limiti / rete assente
     await page.click('#btnAddAsset');await page.fill('#naName','Zzzzqq');await page.click('#naLook');await page.waitForFunction(()=>/Nessuna pagina/.test(document.getElementById('naLookMsg').textContent));
     chk(true,'nessuna pagina trovata: messaggio');

@@ -17,7 +17,7 @@ function det(days,vars){
     wind_gusts_10m:i=>1.4*(12+8*Math.sin(rel(i)/6)+((rel(i)>=30&&rel(i)<=36)?28:0)),cape:i=>300,freezing_level_height:i=>3200,is_day:i=>1
   };
   for(const v of vars){if(f[v])h[v]=Array.from({length:n},(_,i)=>f[v](i));else if(v.startsWith('soil_moisture'))h[v]=Array.from({length:n},(_,i)=>0.30);}
-  return {latitude:43.8,longitude:11.3,elevation:56,utc_offset_seconds:3600,timezone:'Europe/Rome',timezone_abbreviation:'GMT+1',hourly:h};
+  return {latitude:43.8,longitude:11.3,elevation:56,utc_offset_seconds:3600,timezone:'Europe/Rome',timezone_abbreviation:'GMT+1',hourly_units:{wind_speed_10m:'km/h',wind_gusts_10m:'km/h'},hourly:h};
 }
 function ens(days,vars,members=40){
   const base=det(days,vars),h={time:base.hourly.time};let seed=7;const rnd=()=>{seed=(seed*1664525+1013904223)%4294967296;return seed/4294967296;};
@@ -26,7 +26,7 @@ function ens(days,vars,members=40){
     for(let m=1;m<=members;m++){const k=String(m).padStart(2,'0'),off=(rnd()-0.5);
       h[v+'_member'+k]=base.hourly[v].map(x=>{if(v==='wind_speed_10m'||v==='wind_gusts_10m')return Math.max(0,x*(1+off*0.7));if(v==='precipitation')return Math.max(0,x*(1+off));if(v==='weather_code')return x;if(v==='visibility')return x*(1+off*0.3);return x+off*3;});}
   }
-  return {latitude:43.8,longitude:11.3,hourly:h};
+  return {latitude:43.8,longitude:11.3,hourly_units:{wind_speed_10m:'km/h',wind_gusts_10m:'km/h'},hourly:h};
 }
 
 (async()=>{
@@ -66,8 +66,8 @@ function ens(days,vars,members=40){
   const row=await page.evaluate(()=>{const r=[...document.querySelectorAll('#limits tbody tr')].find(x=>x.cells[0].textContent.trim()==='JUMP 20');if(!r)return null;
     const o={};r.querySelectorAll('input[data-k]').forEach(i=>{const t=i.parentNode.querySelector('.tier');o[i.dataset.k]=[i.value,t?t.textContent.trim():''];});return o;});
   chk(row&&row.da.join()==='5180,A','quota densità 5180 m, livello A: '+JSON.stringify(row&&row.da));
-  chk(row&&row.wind.join()==='37,C','vento 37 km/h, livello C (condizione dimostrata): '+JSON.stringify(row&&row.wind));
-  chk(row&&row.gust.join()==='37,‡','raffica 37 km/h, livello D (‡): '+JSON.stringify(row&&row.gust));
+  chk(row&&row.wind.join()==='20,C','vento 20 kt, livello C (condizione dimostrata): '+JSON.stringify(row&&row.wind));
+  chk(row&&row.gust.join()==='20,‡','raffica 20 kt, livello D (‡): '+JSON.stringify(row&&row.gust));
   chk(row&&row.tmin[0]===''&&row.tmax[0]==='','temperature non pubblicate: campi vuoti, nessun valore inventato');
   // fonti
   const src=await page.evaluate(()=>{const it=[...document.querySelectorAll('#limSrc .srcitem')].find(x=>x.querySelector('b').textContent==='JUMP 20');return it?{t:it.innerText,links:[...it.querySelectorAll('a')].map(a=>a.href),tiers:[...it.querySelectorAll('.tier')].map(x=>x.textContent.trim())}:null;});
@@ -97,7 +97,7 @@ function ens(days,vars,members=40){
   await page.reload();await page.waitForTimeout(300);
   const after=await page.evaluate(()=>{const i=document.querySelector('#limits input[data-a="jump20"][data-k="wind"]');return [i.value,i.parentNode.querySelector('.tier').textContent.trim()];});chk(after.join()==='30,U','la modifica persiste dopo il ricaricamento');
   await page.evaluate(()=>{document.getElementById('btnReset').click();});await page.waitForTimeout(300);
-  const rst=await page.evaluate(()=>{const i=document.querySelector('#limits input[data-a="jump20"][data-k="wind"]');return [i.value,i.parentNode.querySelector('.tier').textContent.trim()];});chk(rst.join()==='37,C','«Ripristina» riporta il valore del catalogo (37, C)');
+  const rst=await page.evaluate(()=>{const i=document.querySelector('#limits input[data-a="jump20"][data-k="wind"]');return [i.value,i.parentNode.querySelector('.tier').textContent.trim()];});chk(rst.join()==='20,C','«Ripristina» riporta il valore del catalogo (20, C)');
   chk((await page.$$eval('#asset option',o=>o.map(x=>x.textContent))).some(x=>x.startsWith('JUMP 20-X')),'«Ripristina» non cancella gli assetti aggiunti');
   // analisi e PDF
   await page.selectOption('#asset',{label:'JUMP 20'});await page.click('#btnRun');await page.waitForSelector('#results',{state:'visible',timeout:15000});await page.waitForTimeout(400);
@@ -106,7 +106,7 @@ function ens(days,vars,members=40){
   const [dl]=await Promise.all([page.waitForEvent('download',{timeout:10000}),page.click('#btnPdf')]);
   const pp=path.join(outDir,'report_jump20_'+LG+'.pdf');await dl.saveAs(pp);
   const txt=require('child_process').execFileSync('pdftotext',['-layout',pp,'-'],{encoding:'utf8'});
-  chk(/5180/.test(txt)&&/37/.test(txt),'il PDF riporta i limiti del JUMP 20');
+  chk(/5180/.test(txt)&&/20 kt \(10\.3 m\/s\)/.test(txt)&&!/km\/h/.test(txt),'il PDF riporta i limiti del JUMP 20');
   chk(new RegExp(en?'indirect indication':'indicazione indiretta').test(txt),'il PDF spiega il livello C');
   if(en)chk(!(txt.match(IT)||[]).length,'PDF senza italiano: '+(txt.match(IT)||[]).join(','));
   chk(errors.every(e=>/ERR_FAILED|Failed to load/.test(e)),'nessun errore di pagina: '+errors.join(' || '));
