@@ -1,5 +1,6 @@
 {
-  "schema": 1,
+  "schema": 2,
+  "units": {"wind": "kt", "gust": "kt", "rain": "mm/h", "vis": "m", "ceil": "m", "tmin": "°C", "tmax": "°C", "da": "m", "p24": "mm", "soil": "m³/m³"},
   "updated": "2026-11-13",
   "process": [
     "1. Identificazione: elenco delle varianti del nome (grafia, trattino, spazio, marchio, prefisso del costruttore, nome precedente) e dei velivoli fratelli che NON vanno fusi (altra versione = altro record).",
@@ -143,7 +144,7 @@
           ]
         },
         "wind": {
-          "v": 37,
+          "v": 20,
           "kt": 20,
           "raw": "winds exceeding 20 knots (autonomous ship launch and recovery, sea state 5)",
           "basis": "demonstrated",
@@ -154,7 +155,7 @@
           ]
         },
         "gust": {
-          "v": 37,
+          "v": 20,
           "raw": "uguale al vento: assunzione prudente",
           "basis": "assumed",
           "t": "D",
@@ -187,8 +188,8 @@
         "tmax"
       ],
       "note": {
-        "it": "Costruttore AeroVironment (già Arcturus UAV). Né la pagina del prodotto né le schede tecniche riportano limiti di vento, raffica, temperatura o pioggia: c'è solo la quota operativa di 17.000 ft DA (5180 m). Il vento di 37 km/h (20 kt) non è un limite pubblicato: è la condizione in cui AV dichiara lancio e recupero autonomi da nave con mare 5 (comunicati 2024 e 2025), adottata per prudenza. Raffica uguale al vento, pioggia, visibilità e base nubi sono generici non verificati. Temperature non pubblicate. JUMP 20-X (navale) e T-20 (catapulta) sono velivoli diversi: da ricercare a parte.",
-        "en": "Manufacturer AeroVironment (formerly Arcturus UAV). Neither the product page nor the datasheets give wind, gust, temperature or rain limits: only the operating altitude of 17,000 ft DA (5180 m). The 37 km/h (20 kt) wind is not a published limit: it is the condition in which AV states autonomous ship launch and recovery in sea state 5 (2024 and 2025 press releases), adopted as a precaution. Gust equal to wind, rain, visibility and cloud base are generic and unverified. Temperatures are not published. JUMP 20-X (naval) and T-20 (catapult) are different aircraft: to be researched separately."
+        "it": "Costruttore AeroVironment (già Arcturus UAV). Né la pagina del prodotto né le schede tecniche riportano limiti di vento, raffica, temperatura o pioggia: c'è solo la quota operativa di 17.000 ft DA (5180 m). Il vento di 20 kt (10,3 m/s) non è un limite pubblicato: è la condizione in cui AV dichiara lancio e recupero autonomi da nave con mare 5 (comunicati 2024 e 2025), adottata per prudenza. Raffica uguale al vento, pioggia, visibilità e base nubi sono generici non verificati. Temperature non pubblicate. JUMP 20-X (navale) e T-20 (catapulta) sono velivoli diversi: da ricercare a parte.",
+        "en": "Manufacturer AeroVironment (formerly Arcturus UAV). Neither the product page nor the datasheets give wind, gust, temperature or rain limits: only the operating altitude of 17,000 ft DA (5180 m). The 20 kt (10.3 m/s) wind is not a published limit: it is the condition in which AV states autonomous ship launch and recovery in sea state 5 (2024 and 2025 press releases), adopted as a precaution. Gust equal to wind, rain, visibility and cloud base are generic and unverified. Temperatures are not published. JUMP 20-X (naval) and T-20 (catapult) are different aircraft: to be researched separately."
       }
     }
   ]
