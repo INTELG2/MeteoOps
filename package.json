@@ -1,13 +1,13 @@
 {
   "name": "meteo-ops",
-  "version": "0.1.0-beta",
+  "version": "0.2.0-beta",
   "description": "Weather impact on operations: forecast and ensemble versus asset limits (beta, single-file web app)",
   "license": "MIT",
   "private": true,
   "scripts": {
     "build": "python3 build/make_catalog.py && python3 build/build_en.py",
     "test:unit": "node tests/core.test.js meteo_ops.html && node tests/core.test.js meteo_ops_en.html",
-    "test:e2e": "mkdir -p shots && cd tests && node e2e.js ../meteo_ops.html ../shots && node en_e2e.js ../meteo_ops_en.html ../shots && node catalog_e2e.js ../meteo_ops.html ../shots it && node catalog_e2e.js ../meteo_ops_en.html ../shots en && node ens_e2e.js ../meteo_ops.html ../shots it && node ens_e2e.js ../meteo_ops_en.html ../shots en"
+    "test:e2e": "mkdir -p shots && cd tests && node e2e.js ../meteo_ops.html ../shots && node en_e2e.js ../meteo_ops_en.html ../shots && node catalog_e2e.js ../meteo_ops.html ../shots it && node catalog_e2e.js ../meteo_ops_en.html ../shots en && node ens_e2e.js ../meteo_ops.html ../shots it && node ens_e2e.js ../meteo_ops_en.html ../shots en && node units_e2e.js ../meteo_ops.html ../shots it && node units_e2e.js ../meteo_ops_en.html ../shots en"
   },
   "devDependencies": { "playwright": "*" }
 }

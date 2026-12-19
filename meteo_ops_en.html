@@ -77,6 +77,7 @@ ul.wins{margin:4px 0 0;padding-left:18px}
 .srcitem a{color:var(--accent)}
 @media print{.noprint{display:none!important}body{background:#fff}.card,details>.in{border:1px solid #999}}
 </style>
+<style>.ms{font-size:11px;line-height:1.3;opacity:.75;min-height:14px;white-space:nowrap}</style>
 </head>
 <body>
 <div id="jsBanner" class="jsbanner" role="alert"><b id="jsLead">The program did not start.</b> If the “Operational asset” menu is empty, the viewer you opened this file in does not run JavaScript (file and message previews often do not). Open it in a real browser: it works on a computer; on an iPhone you need an app that opens HTML files in a browser. <span id="jsErr"></span></div>
@@ -195,7 +196,7 @@ const REFS={
   bramor:{t:'B',label:'GEO-matching – C-Astral Bramor C4EYE listing (manufacturer data)',url:'https://geo-matching.com/products/c-astral-bramor-c4eye'},
   strix:{t:'B',label:'Army Technology – Strix-C datasheet (Alpi Aviation)',url:'https://www.army-technology.com/?p=15384'},
   nhi:{t:'A',label:'NHIndustries – NH90 page (flight envelope)',url:'https://www.nhindustries.com/?p=43'},
-  did:{t:'B',label:'Defense Industry Daily – NH90 (starting with gusts up to about 110 km/h)',url:'https://www.defenseindustrydaily.com/?p=4135'},
+  did:{t:'B',label:'Defense Industry Daily – NH90 (starting with gusts up to about 59 kt, 110 km/h in the source)',url:'https://www.defenseindustrydaily.com/?p=4135'},
   ch47tm:{t:'A',label:'US Army TM 1-1520-240-10 (CH-47D) – starting limits',url:'https://ch-47helicopters.tpub.com/TM-1-1520-240-10/css/TM-1-1520-240-10_269.htm'},
   ah64tm:{t:'A',label:'US Army TM 1-1520-238-10 (AH-64) – rotor start/stop, maximum wind 45 kt',url:'https://apachehelicopter.tpub.com/TM-1-1520-238-10/css/TM-1-1520-238-10_353.htm'},
   cards:{t:'C',label:'Study flashcards on the UH-60 manual (rotor start/stop 45 kt)',url:'https://www.brainscape.com/flashcards/uh-60a-l-ch5-6538914/packs/10338174'},
@@ -204,43 +205,43 @@ const REFS={
   leonardo:{t:'A',label:'Leonardo – Falco EVO datasheet (no weather limits, only service ceiling)',url:'https://uncrewed.leonardo.com/documents/16277715/18609771/Falco+EVO+UAV+(mm07818).pdf'},
   avraven:{t:'A',label:'AeroVironment – Raven datasheet (no weather limits)',url:'https://www.avinc.com/images/uploads/product_docs/Raven_Datasheet_07122021.pdf'}
 };
-/* ---- asset: i valori non presenti in SRCDATA restano quelli dell'app originale (vento km/h, pioggia mm/h) o generici, livello D ---- */
+/* ---- asset: i valori non presenti in SRCDATA restano quelli dell'app originale (vento convertito in kt interi, pioggia mm/h) o generici, livello D ---- */
 function defaultAssets(){
   const raw=[
-    ['UAV','shadow','RQ-7B Shadow 200',37,2],['UAV','raven','RQ-11B Raven',36,1],['UAV','bramor','Bramor C4EYE',55,5],
-    ['UAV','strix','Strix-C',40,2],['UAV','sixton','Sixton-A',35,2],['UAV','scaneagle','ScanEagle',65,5],['UAV','falco','Falco EVO',45,3],
-    ['ELI','nh90','NH90',80,20],['ELI','ch47','CH47',90,25],['ELI','a129','A129 Mangusta',75,15],['ELI','aw249','AW249',85,20],['ELI','uh60','UH60',80,20],
-    ['LANCIO','lpers','Airdrop – personnel',24,5],['LANCIO','lmat','Airdrop – cargo (no GQD)',31,10],
-    ['LANCIO','lmatq','Airdrop – cargo (with GQD)',31,10],['LANCIO','lcds','Airdrop – CDS (G-13/14 parachutes)',31,10]
+    ['UAV','shadow','RQ-7B Shadow 200',20,2],['UAV','raven','RQ-11B Raven',19,1],['UAV','bramor','Bramor C4EYE',29,5],
+    ['UAV','strix','Strix-C',21,2],['UAV','sixton','Sixton-A',18,2],['UAV','scaneagle','ScanEagle',35,5],['UAV','falco','Falco EVO',24,3],
+    ['ELI','nh90','NH90',43,20],['ELI','ch47','CH47',48,25],['ELI','a129','A129 Mangusta',40,15],['ELI','aw249','AW249',45,20],['ELI','uh60','UH60',43,20],
+    ['LANCIO','lpers','Airdrop – personnel',13,5],['LANCIO','lmat','Airdrop – cargo (no GQD)',17,10],
+    ['LANCIO','lmatq','Airdrop – cargo (with GQD)',17,10],['LANCIO','lcds','Airdrop – CDS (G-13/14 parachutes)',17,10]
   ];
   const generic={UAV:{vis:2000,ceil:150},ELI:{vis:1500,ceil:150},LANCIO:{vis:3000,ceil:300}};
-  const out=raw.map(([cat,id,name,wind,rain])=>({cat,id,name,wind,rain,gust:Math.round(wind*1.3),vis:generic[cat].vis,ceil:generic[cat].ceil,tmin:null,tmax:null,da:null}));
+  const out=raw.map(([cat,id,name,wind,rain])=>({cat,id,name,wind,rain,gust:Math.floor(wind*1.3+1e-9),vis:generic[cat].vis,ceil:generic[cat].ceil,tmin:null,tmax:null,da:null}));
   out.push({cat:'TERRA',id:'offroad',name:'Ground maneuver (off-road)',wind:null,rain:10,gust:null,vis:null,ceil:null,tmin:-10,tmax:40,da:null,p24:40,soil:0.45});
   const NOSRC='No public numerical limit found. Values from the original app or generic, unverified: replace them with those in the unit’s manual or datasheet.';
   const AIRDROP='US Army training doctrine (FM 90-26): check national and unit regulations. ';
   const SRCDATA={
     shadow:{note:NOSRC},
     raven:{src:['avraven'],note:'The manufacturer’s datasheet gives no wind, rain or temperature limits. Values unverified.'},
-    bramor:{wind:43,gust:43,tmin:-25,tmax:50,prov:{wind:'B',tmin:'B',tmax:'B'},src:['bramor'],
-      note:'Maximum wind 12 m/s (43 km/h), temperature from −25 to +50 °C, maximum humidity 95%, maximum altitude 5000 m. The original app used 55 km/h. Gust is set equal to the wind limit (conservative assumption).'},
-    strix:{wind:25,gust:25,prov:{wind:'B'},src:['strix'],
-      note:'The published datasheet gives wind up to 25 km/h; the original app used 40 km/h. Gust is set equal to the wind limit (conservative assumption).'},
+    bramor:{wind:23.3,gust:23.3,tmin:-25,tmax:50,prov:{wind:'B',tmin:'B',tmax:'B'},src:['bramor'],
+      note:'Maximum wind 12 m/s (23.3 kt), temperature from −25 to +50 °C, maximum humidity 95%, maximum altitude 5000 m. The original app used 29.7 kt (15.3 m/s). Gust is set equal to the wind limit (conservative assumption).'},
+    strix:{wind:13.4,gust:13.4,prov:{wind:'B'},src:['strix'],
+      note:'The published datasheet gives wind up to 13.4 kt (6.9 m/s; 25 km/h in the source); the original app used 21.6 kt (11.1 m/s). Gust is set equal to the wind limit (conservative assumption).'},
     sixton:{note:'No source found for this designation: a datasheet or the manufacturer is needed. '+NOSRC},
-    scaneagle:{wind:55,gust:74,tmin:-20,tmax:45,prov:{wind:'A',gust:'A',tmin:'A',tmax:'A'},src:['insitu','uasvision'],
-      note:'The manufacturer gives wind 0–30 kt with gusts of 10 kt (read as a maximum gust of 40 kt = 74 km/h) and temperature from −20 to +45 °C. The data apply to the configuration with the VTOL FLARES kit; with catapult launch and SkyHook recovery the crosswind limit in recovery may be lower (10–15 kt, source C). The original app used 65 km/h.'},
+    scaneagle:{wind:30,gust:40,tmin:-20,tmax:45,prov:{wind:'A',gust:'A',tmin:'A',tmax:'A'},src:['insitu','uasvision'],
+      note:'The manufacturer gives wind 0–30 kt with gusts of 10 kt (read as a maximum gust of 40 kt = 20.6 m/s) and temperature from −20 to +45 °C. The data apply to the configuration with the VTOL FLARES kit; with catapult launch and SkyHook recovery the crosswind limit in recovery may be lower (10–15 kt, source C). The original app used 35.1 kt (18.1 m/s).'},
     falco:{src:['leonardo'],note:'The Leonardo datasheet gives no weather limits (only a 6000 m service ceiling in standard atmosphere). Values unverified.'},
     nh90:{tmin:-40,tmax:50,prov:{tmin:'A',tmax:'A'},src:['nhi','did'],
-      note:'Manufacturer: from −40 to +50 °C, continuous icing per Def Stan 00-970. Wind: trade press reports starting and stopping with gusts up to about 110 km/h; the value stays at 80 km/h (original value, more conservative, unverified).'},
-    ch47:{wind:83,prov:{wind:'C'},src:['ch47tm','cardsch47'],
-      note:'Rotor start and stop: 45 kt (83 km/h) from any direction (CH-47F, study flashcards; the CH-47D manual refers to a diagram with no number in the text). The original app used 90 km/h, above this limit. Engine start with tailwind max 10 kt, APU max 25 kt (manual, A). This is a ground limit, not a flight limit.'},
+      note:'Manufacturer: from −40 to +50 °C, continuous icing per Def Stan 00-970. Wind: trade press reports starting and stopping with gusts up to about 59 kt (30.6 m/s; 110 km/h in the source); the value stays at 43 kt (22.1 m/s, original value, more conservative, unverified).'},
+    ch47:{wind:45,prov:{wind:'C'},src:['ch47tm','cardsch47'],
+      note:'Rotor start and stop: 45 kt (23.2 m/s) from any direction (CH-47F, study flashcards; the CH-47D manual refers to a diagram with no number in the text). The original app used 48.6 kt (25 m/s), above this limit. Engine start with tailwind max 10 kt, APU max 25 kt (manual, A). This is a ground limit, not a flight limit.'},
     a129:{note:NOSRC},
     aw249:{note:NOSRC},
     uh60:{prov:{wind:'C'},src:['cards','ah64tm'],
-      note:'Rotor start and stop: 45 kt (83 km/h) (UH-60, study flashcards; same value in the AH-64 manual). The value stays at 80 km/h, rounded down. This is a ground limit. Sideward or rearward flight against the wind: wind plus speed max 45 kt (35 with external tanks).'},
-    lpers:{wind:24,gust:24,prov:{wind:'A',gust:'A'},src:['fm9026'],note:AIRDROP+'Personnel: 13 kt, including gusts over the last 10 minutes.'},
-    lmat:{wind:24,gust:24,prov:{wind:'A'},src:['fm9026'],note:AIRDROP+'Cargo without ground quick-release devices (GQD, Ground Quick Disconnect): 13 kt. The original app used 31 km/h for all cargo.'},
-    lmatq:{wind:31,gust:31,prov:{wind:'A'},src:['fm9026'],note:AIRDROP+'Cargo with GQD: 17 kt (31 km/h).'},
-    lcds:{wind:37,gust:37,prov:{wind:'A'},src:['fm9026'],note:AIRDROP+'Container Delivery System (CDS) with G-13/14 parachutes: 20 kt (37 km/h).'}
+      note:'Rotor start and stop: 45 kt (23.2 m/s) (UH-60, study flashcards; same value in the AH-64 manual). The value stays at 43 kt (22.1 m/s), the original, more conservative value. This is a ground limit. Sideward or rearward flight against the wind: wind plus speed max 45 kt (35 with external tanks).'},
+    lpers:{wind:13,gust:13,prov:{wind:'A',gust:'A'},src:['fm9026'],note:AIRDROP+'Personnel: 13 kt (6.7 m/s), including gusts over the last 10 minutes.'},
+    lmat:{wind:13,gust:13,prov:{wind:'A'},src:['fm9026'],note:AIRDROP+'Cargo without ground quick-release devices (GQD, Ground Quick Disconnect): 13 kt (6.7 m/s). The original app used 16.7 kt for all cargo.'},
+    lmatq:{wind:17,gust:17,prov:{wind:'A'},src:['fm9026'],note:AIRDROP+'Cargo with GQD: 17 kt (8.7 m/s).'},
+    lcds:{wind:20,gust:20,prov:{wind:'A'},src:['fm9026'],note:AIRDROP+'Container Delivery System (CDS) with G-13/14 parachutes: 20 kt (10.3 m/s).'}
   };
   for(const a of out){a.prov={};a.src=[];a.note='';const s=SRCDATA[a.id];if(s)Object.assign(a,s);if(a.cat==='TERRA')a.note=NOSRC;const i=IDENT[a.id];if(i){a.maker=i.maker;a.aliases=i.aliases.slice();}}
   return out;
@@ -323,9 +324,30 @@ function parseLatLon(s){
 }
 function roundCoord(x,step){return step?Math.round(x/step)*step:x;}
 
+/* ---- unità del vento: l'app lavora SEMPRE in nodi (kt); m/s solo come seconda unità a schermo ---- */
+const KT_KMH=1.852,KT_MS=1852/3600;
+const ktFactor=u=>{u=String(u||'').trim().toLowerCase();return /^(kn|kt|kts|knots?|nodi|nodo)$/.test(u)?1:/^(km\/h|kmh|kph)$/.test(u)?1/KT_KMH:/^(m\/s|ms)$/.test(u)?1/KT_MS:/^(mph|mp\/h|mi\/h)$/.test(u)?1.609344/KT_KMH:null;};
+const ktToMs=v=>v*KT_MS;
+/* limiti salvati o esportati dalle versioni precedenti, in km/h: conversione al decimo di nodo */
+const kmhLimitsToKt=l=>{const o=Object.assign({},l);for(const k of ['wind','gust'])if(typeof o[k]==='number'&&Number.isFinite(o[k]))o[k]=Math.round(o[k]/KT_KMH*10)/10;return o;};
+/* porta in nodi le serie di vento di una risposta (anche dei singoli membri), secondo l'unità dichiarata in hourly_units.
+   Le richieste chiedono già i nodi: senza unità dichiarata si assume che siano nodi; un'unità sconosciuta è un errore, mai un valore sbagliato. */
+function windToKt(json){
+  const hr=json&&json.hourly;if(!hr)return json;
+  const un=json.hourly_units||{},out=Object.assign({},hr);
+  for(const k of Object.keys(hr)){
+    if(!/^wind_(speed|gusts)_10m/.test(k)||!Array.isArray(hr[k]))continue;
+    const u=un[k]||un[k.replace(/_member.*$/,'')];if(!u)continue;
+    const f=ktFactor(u);if(f===null)throw new Error('unrecognized wind unit: '+u);
+    if(f!==1)out[k]=hr[k].map(v=>typeof v==='number'?v*f:v);
+  }
+  return Object.assign({},json,{hourly:out});
+}
+
 /* ---- parsing risposte API ---- */
 const nz=v=>(v===undefined||v===null||Number.isNaN(v))?null:v;
 function parseForecast(json){
+  json=windToKt(json);
   const hr=json.hourly||{},n=(hr.time||[]).length,g=(k,i)=>nz(hr[k]&&hr[k][i]);
   const hours=[];
   for(let i=0;i<n;i++)hours.push({t:hr.time[i],temp:g('temperature_2m',i),td:g('dew_point_2m',i),pr:g('precipitation',i),code:g('weather_code',i),ps:g('surface_pressure',i),
@@ -346,6 +368,7 @@ function mergeSoil(det,json,key){
 }
 const ENS_VARS=[['temp','temperature_2m'],['td','dew_point_2m'],['pr','precipitation'],['wind','wind_speed_10m'],['gust','wind_gusts_10m'],['vis','visibility'],['code','weather_code']];
 function parseEnsemble(json){
+  json=windToKt(json);
   const hr=json&&json.hourly;if(!hr||!hr.time)return null;
   const members=new Map();
   for(const [k,arr] of Object.entries(hr)){
@@ -386,8 +409,8 @@ function stat(v,limit,kind,margin){
 function evalHour(a,h){
   const c=[];const av=AVIATION.has(a.cat);
   const add=(id,label,value,limit,kind,margin,unit)=>{c.push({id,label,value,limit,kind,unit,status:stat(value,limit,kind,margin)});};
-  if(a.wind!=null)add('wind','Mean wind (10 m)',h.wind,a.wind,'max',a.wind*0.25,'km/h');
-  if(a.gust!=null)add('gust','Gust (10 m)',h.gust,a.gust,'max',a.gust*0.25,'km/h');
+  if(a.wind!=null)add('wind','Mean wind (10 m)',h.wind,a.wind,'max',a.wind*0.25,'kt');
+  if(a.gust!=null)add('gust','Gust (10 m)',h.gust,a.gust,'max',a.gust*0.25,'kt');
   if(a.rain!=null)add('rain','Precipitation intensity',h.pr,a.rain,'max',a.rain*(a.cat==='TERRA'?0.5:0.25),'mm/h');
   if(a.vis!=null)add('vis','Visibility',h.vis,a.vis,'min',a.vis*0.5,'m');
   if(a.ceil!=null)add('ceil','Estimated cloud base',ceilEst(h),a.ceil,'min',a.ceil*0.5,'m');
@@ -483,7 +506,7 @@ function extractLimits(text){
   const LIMCTX=/up to|maximum|max\b|max\.|limit|not exceed|exceed|above|below|withstand|operat|can fly|can be flown|fino a|massim|limite|non oltre|supera|oltre|resist|oper|impieg|tolera/i;
   const NOTWIND=/airspeed|top speed|cruis|maximum speed|dash speed|never.exceed|rotor|blade|tip speed|wind[- ]tunnel|galleria del vento|velocità massima|velocità di crociera/i;
   const lastIdx=(re,s)=>{re.lastIndex=0;let m,i=-1;while((m=re.exec(s)))i=m.index;return i;};
-  const toKmh=(v,u)=>{u=u.toLowerCase();return Math.floor(v*(/^(kn|kt|kts|knot|knots|nodi|nodo)$/.test(u)?1.852:/^m\/s$/.test(u)?3.6:/^(mph|mi\/h)$/.test(u)?1.609344:1)+1e-9);};
+  const toKt=(v,u)=>Math.floor(v*ktFactor(u)*10+1e-6)/10;   // al decimo di nodo, per difetto
   const num=s=>parseFloat(String(s).replace(',','.'));
   const add=(k,v,raw,snip)=>{if(!Number.isFinite(v))return;if(out.some(o=>o.k===k&&o.v===v))return;out.push({k,v,raw,snip:snip.trim().slice(0,240)});};
   for(const s of sents){
@@ -498,7 +521,7 @@ function extractLimits(text){
         let k=null;
         if(wi>=0||gi>=0)k=gi>wi?'gust':'wind';
         else{const wa=after.search(/wind|vento|venti/i),ga=after.search(/gust|raffic/i);if(wa>=0||ga>=0)k=(ga>=0&&(wa<0||ga<wa))?'gust':'wind';}
-        if(k)add(k,toKmh(val,m[2]),m[0],s);
+        if(k)add(k,toKt(val,m[2]),m[0],s);
       }
     }
     // temperatura di impiego
@@ -564,7 +587,7 @@ function findAsset(name,list){
   for(const a of list){const sb=(a.notSame||[]).find(x=>nameKey(x)===k);if(sb)return {asset:a,via:'sibling',sibling:sb};}
   return null;
 }
-return {quantile,nameKey,nameVariants,findAsset,IDENT,extractLimits,AVIATION,CAT_LABEL,defaultAssets,GENERIC_FIELDS,LIMIT_FIELDS,REFS,tier,latLonToUTM,utmToLatLon,latLonToMGRS,parseMGRS,parseLatLon,roundCoord,parseForecast,mergeSoil,parseEnsemble,
+return {ktFactor,ktToMs,kmhLimitsToKt,windToKt,quantile,nameKey,nameVariants,findAsset,IDENT,extractLimits,AVIATION,CAT_LABEL,defaultAssets,GENERIC_FIELDS,LIMIT_FIELDS,REFS,tier,latLonToUTM,utmToLatLon,latLonToMGRS,parseMGRS,parseLatLon,roundCoord,parseForecast,mergeSoil,parseEnsemble,
   rh,ceilEst,densityAlt,overlay,evalHour,evalWindow,probability,combine,lexicon,LEXICON,findWindows};
 })();
 if(typeof module!=='undefined')module.exports=Core;
@@ -658,7 +681,7 @@ return {Doc,enc,width,wrap,fit,PW,PH,M};
 if(typeof module!=='undefined')module.exports=Pdf;
 </script>
 
-<script type="application/json" id="catalog">[{"id":"jump20","cat":"UAV","name":"JUMP 20","maker":{"it":"AeroVironment (AV), Arlington, Virginia; sviluppato da Arcturus UAV, acquisita da AV nel febbraio 2021","en":"AeroVironment (AV), Arlington, Virginia; developed by Arcturus UAV, acquired by AV in February 2021"},"aliases":["JUMP 20","JUMP® 20","JUMP-20","JUMP20","Jump 20","AV JUMP 20","AeroVironment JUMP 20","Arcturus JUMP 20","Arcturus UAV JUMP 20","JUMP 20 VTOL","VTOL JUMP 20"],"notSame":["JUMP 20-X","T-20"],"src":[{"t":"A","label":{"it":"AeroVironment – scheda JUMP 20 (v02, aprile 2025)","en":"AeroVironment – JUMP 20 datasheet (v02, April 2025)"},"url":"https://avinc.com/images/uploads/product_docs/Jump20_Datasheet_v02.pdf"},{"t":"A","label":{"it":"AeroVironment – scheda JUMP 20 versione terrestre (ottobre 2024)","en":"AeroVironment – JUMP 20 land version datasheet (October 2024)"},"url":"https://www.avinc.com/images/uploads/product_docs/Jump20_Datasheet_Land_13_241008.pdf"},{"t":"A","label":{"it":"AeroVironment – pagina prodotto JUMP 20","en":"AeroVironment – JUMP 20 product page"},"url":"https://www.avinc.com/solution/jump-20/"},{"t":"A","label":{"it":"AeroVironment – comunicato del 12 giugno 2025 (4th Fleet, Operation Southern Spear)","en":"AeroVironment – press release of 12 June 2025 (4th Fleet, Operation Southern Spear)"},"url":"https://www.avinc.com/2025/06/12/avs-jump-20-medium-uas-supports-u-s-navys-4th-fleet-during-operation-southern-spear/"},{"t":"A","label":{"it":"AeroVironment – comunicato del 15 ottobre 2024 (NATO REPMUS)","en":"AeroVironment – press release of 15 October 2024 (NATO REPMUS)"},"url":"https://www.avinc.com/2024/10/15/av-showcases-jump-20s-advanced-maritime-capabilities-at-nato-repmus-demonstration/"}],"lim":{"da":[5180,"A"],"wind":[37,"C"],"gust":[37,"D"],"rain":[2,"D"],"vis":[2000,"D"],"ceil":[150,"D"]},"note":{"it":"Costruttore AeroVironment (già Arcturus UAV). Né la pagina del prodotto né le schede tecniche riportano limiti di vento, raffica, temperatura o pioggia: c'è solo la quota operativa di 17.000 ft DA (5180 m). Il vento di 37 km/h (20 kt) non è un limite pubblicato: è la condizione in cui AV dichiara lancio e recupero autonomi da nave con mare 5 (comunicati 2024 e 2025), adottata per prudenza. Raffica uguale al vento, pioggia, visibilità e base nubi sono generici non verificati. Temperature non pubblicate. JUMP 20-X (navale) e T-20 (catapulta) sono velivoli diversi: da ricercare a parte.","en":"Manufacturer AeroVironment (formerly Arcturus UAV). Neither the product page nor the datasheets give wind, gust, temperature or rain limits: only the operating altitude of 17,000 ft DA (5180 m). The 37 km/h (20 kt) wind is not a published limit: it is the condition in which AV states autonomous ship launch and recovery in sea state 5 (2024 and 2025 press releases), adopted as a precaution. Gust equal to wind, rain, visibility and cloud base are generic and unverified. Temperatures are not published. JUMP 20-X (naval) and T-20 (catapult) are different aircraft: to be researched separately."}}]</script>
+<script type="application/json" id="catalog">[{"id":"jump20","cat":"UAV","name":"JUMP 20","maker":{"it":"AeroVironment (AV), Arlington, Virginia; sviluppato da Arcturus UAV, acquisita da AV nel febbraio 2021","en":"AeroVironment (AV), Arlington, Virginia; developed by Arcturus UAV, acquired by AV in February 2021"},"aliases":["JUMP 20","JUMP® 20","JUMP-20","JUMP20","Jump 20","AV JUMP 20","AeroVironment JUMP 20","Arcturus JUMP 20","Arcturus UAV JUMP 20","JUMP 20 VTOL","VTOL JUMP 20"],"notSame":["JUMP 20-X","T-20"],"src":[{"t":"A","label":{"it":"AeroVironment – scheda JUMP 20 (v02, aprile 2025)","en":"AeroVironment – JUMP 20 datasheet (v02, April 2025)"},"url":"https://avinc.com/images/uploads/product_docs/Jump20_Datasheet_v02.pdf"},{"t":"A","label":{"it":"AeroVironment – scheda JUMP 20 versione terrestre (ottobre 2024)","en":"AeroVironment – JUMP 20 land version datasheet (October 2024)"},"url":"https://www.avinc.com/images/uploads/product_docs/Jump20_Datasheet_Land_13_241008.pdf"},{"t":"A","label":{"it":"AeroVironment – pagina prodotto JUMP 20","en":"AeroVironment – JUMP 20 product page"},"url":"https://www.avinc.com/solution/jump-20/"},{"t":"A","label":{"it":"AeroVironment – comunicato del 12 giugno 2025 (4th Fleet, Operation Southern Spear)","en":"AeroVironment – press release of 12 June 2025 (4th Fleet, Operation Southern Spear)"},"url":"https://www.avinc.com/2025/06/12/avs-jump-20-medium-uas-supports-u-s-navys-4th-fleet-during-operation-southern-spear/"},{"t":"A","label":{"it":"AeroVironment – comunicato del 15 ottobre 2024 (NATO REPMUS)","en":"AeroVironment – press release of 15 October 2024 (NATO REPMUS)"},"url":"https://www.avinc.com/2024/10/15/av-showcases-jump-20s-advanced-maritime-capabilities-at-nato-repmus-demonstration/"}],"lim":{"da":[5180,"A"],"wind":[20,"C"],"gust":[20,"D"],"rain":[2,"D"],"vis":[2000,"D"],"ceil":[150,"D"]},"note":{"it":"Costruttore AeroVironment (già Arcturus UAV). Né la pagina del prodotto né le schede tecniche riportano limiti di vento, raffica, temperatura o pioggia: c'è solo la quota operativa di 17.000 ft DA (5180 m). Il vento di 20 kt (10,3 m/s) non è un limite pubblicato: è la condizione in cui AV dichiara lancio e recupero autonomi da nave con mare 5 (comunicati 2024 e 2025), adottata per prudenza. Raffica uguale al vento, pioggia, visibilità e base nubi sono generici non verificati. Temperature non pubblicate. JUMP 20-X (navale) e T-20 (catapulta) sono velivoli diversi: da ricercare a parte.","en":"Manufacturer AeroVironment (formerly Arcturus UAV). Neither the product page nor the datasheets give wind, gust, temperature or rain limits: only the operating altitude of 17,000 ft DA (5180 m). The 20 kt (10.3 m/s) wind is not a published limit: it is the condition in which AV states autonomous ship launch and recovery in sea state 5 (2024 and 2025 press releases), adopted as a precaution. Gust equal to wind, rain, visibility and cloud base are generic and unverified. Temperatures are not published. JUMP 20-X (naval) and T-20 (catapult) are different aircraft: to be researched separately."}}]</script>
 <script id="ui">
 (function(){
 'use strict';
@@ -702,13 +725,14 @@ function cleanCustom(c,keepId){
 }
 const customOf=a=>{const l={};for(const k of Core.LIMIT_FIELDS)if(a[k]!=null)l[k]=a[k];return {id:a.id,cat:a.cat,name:a.name,note:a.note||'',limits:l};};
 function load(){try{const s=JSON.parse(localStorage.getItem(LS_KEY)||'null');if(s){
+  if(s.windUnit!=='kt'){for(const id in s.limits||{})s.limits[id]=Core.kmhLimitsToKt(s.limits[id]);if(Array.isArray(s.custom))for(const c of s.custom)if(c&&c.limits)c.limits=Core.kmhLimitsToKt(c.limits);}   // salvataggi precedenti: km/h
   if(s.limits){assets=DEFAULTS.map(d=>{const o=Object.assign(JSON.parse(JSON.stringify(d)),{});const l=s.limits[d.id]||{};for(const k of Core.LIMIT_FIELDS){if(k in l){o[k]=l[k];o.prov[k]='U';}}return o;});}
   if(Array.isArray(s.custom)){const ids=new Set(assets.map(a=>a.id));for(const c of s.custom.slice(0,MAX_CUSTOM)){const a=cleanCustom(c,true);if(a&&!ids.has(a.id)){ids.add(a.id);assets.push(a);}}sortAssets();}
   if(s.settings)Object.assign(settings,s.settings);
   if(typeof s.last==='string'&&assets.some(a=>a.id===s.last))state.assetId=s.last;}}catch(e){}}
 /* restituisce true solo se il dato è stato davvero scritto e riletto */
 function save(){try{const limits={},custom=[];assets.forEach(a=>{if(a.custom){custom.push(customOf(a));return;}const d=DEFAULTS.find(x=>x.id===a.id);const diff={};for(const k of Core.LIMIT_FIELDS){if(a[k]!==d[k])diff[k]=a[k];}if(Object.keys(diff).length)limits[a.id]=diff;});
-  const str=JSON.stringify({limits,custom,settings,last:state.assetId});localStorage.setItem(LS_KEY,str);return localStorage.getItem(LS_KEY)===str;}catch(e){return false;}}
+  const str=JSON.stringify({windUnit:'kt',limits,custom,settings,last:state.assetId});localStorage.setItem(LS_KEY,str);return localStorage.getItem(LS_KEY)===str;}catch(e){return false;}}
 const TIER_TXT={A:'manufacturer or official document',B:'trade press or aggregator reporting manufacturer data',C:'indirect indication (unofficial source or demonstrated condition, not a published limit), used only to be more conservative',D:'unverified',U:'modified by you'};
 const tierMark=t=>t?`<span class="tier t${t}" title="${esc(TIER_TXT[t]||'')}">${t==='D'?'‡':t}</span>`:'';
 
@@ -721,8 +745,11 @@ function toInput(d){return `${d.getUTCFullYear()}-${p2(d.getUTCMonth()+1)}-${p2(
 function readStart(){const v=$('start').value;if(!v)return null;const t=Date.parse(v+':00Z');return Number.isNaN(t)?null:Math.floor(t/1000);}
 
 /* ---- formattazione ---- */
-const kt=v=>v/1.852;
-const wind=v=>v==null?'–':`${Math.round(v)} km/h (${Math.round(kt(v))} kt)`;
+const isWind=k=>k==='wind'||k==='gust';
+const ms1=v=>Core.ktToMs(v).toFixed(1)+' m/s';
+const wind=v=>v==null?'–':`${v.toFixed(1)} kt (${ms1(v)})`;
+const windLim=v=>`${+v.toFixed(1)} kt (${ms1(v)})`;
+const msHint=v=>(v==null||!Number.isFinite(v))?'':'= '+ms1(v);
 const CARD=['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
 const card=d=>d==null?'':CARD[Math.round(d/22.5)%16];
 function wmo(c){if(c==null)return '–';if(c===0)return 'clear';if(c<=3)return 'cloudy';if(c===45||c===48)return 'fog';if(c>=51&&c<=57)return c>=56?'freezing drizzle':'drizzle';
@@ -738,7 +765,7 @@ function fmtVal(c,v){
 function fmtLim(f){
   if(f.kind==='flag')return 'absent';
   const sym=f.kind==='max'?'≤':'≥';
-  if(f.id==='wind'||f.id==='gust')return `${sym} ${wind(f.limit)}`;
+  if(f.id==='wind'||f.id==='gust')return `${sym} ${windLim(f.limit)}`;
   if(f.id==='soil')return `${sym} ${f.limit.toFixed(2)} m³/m³`;
   return `${sym} ${f.limit} ${f.unit}`;
 }
@@ -775,7 +802,7 @@ const DET_VARS='temperature_2m,dew_point_2m,precipitation,weather_code,surface_p
 function ensModelId(){return settings.ensModel==='custom'?(settings.ensCustom||'').trim():settings.ensModel;}
 
 async function fetchAll(lat,lon,days){
-  const q=`latitude=${lat}&longitude=${lon}&forecast_days=${days}&past_days=2&timeformat=unixtime&timezone=auto`;
+  const q=`latitude=${lat}&longitude=${lon}&forecast_days=${days}&past_days=2&timeformat=unixtime&timezone=auto&wind_speed_unit=kn`;
   const det=Core.parseForecast(await getJSON(`https://api.open-meteo.com/v1/forecast?${q}&hourly=${DET_VARS}`));
   const notes=[];
   let soilOk=false;
@@ -786,7 +813,7 @@ async function fetchAll(lat,lon,days){
   let ens=null,ensInfo='';
   const model=ensModelId();
   if(model){
-    const eq=`latitude=${lat}&longitude=${lon}&forecast_days=${Math.min(days,16)}&past_days=1&timeformat=unixtime&models=${encodeURIComponent(model)}`;
+    const eq=`latitude=${lat}&longitude=${lon}&forecast_days=${Math.min(days,16)}&past_days=1&timeformat=unixtime&wind_speed_unit=kn&models=${encodeURIComponent(model)}`;
     for(const vars of ['temperature_2m,dew_point_2m,precipitation,wind_speed_10m,wind_gusts_10m,visibility,weather_code','temperature_2m,dew_point_2m,precipitation,wind_speed_10m,wind_gusts_10m']){
       try{ens=Core.parseEnsemble(await getJSON(`https://ensemble-api.open-meteo.com/v1/ensemble?${eq}&hourly=${vars}`,30000));if(ens&&ens.members.length){ensInfo=`${model}, ${ens.members.length} members`;break;}ens=null;}
       catch(e){ensInfo='ensemble not available ('+e.message+')';}
@@ -849,7 +876,7 @@ function render(){
   state.last={a,w,ev,pr,fin};
 }
 /* parametri per cui almeno il 20% dei membri supera il limite, con l'estremo dei membri e la previsione principale */
-const fmtC=(e,v)=>(e.id==='wind'||e.id==='gust')?Math.round(v)+' km/h':fmtVal({id:e.id,kind:e.kind,unit:e.unit},v);
+const fmtC=(e,v)=>fmtVal({id:e.id,kind:e.kind,unit:e.unit},v);
 function ensDrivers(pr,ev){
   if(!pr||pr.n<10||!pr.ext)return [];
   return Object.keys(pr.pById||{}).filter(id=>pr.pById[id]>=0.2&&pr.ext[id]).sort((x,y)=>pr.pById[y]-pr.pById[x]).slice(0,3).map(id=>{
@@ -937,7 +964,7 @@ function renderHourly(a,w,ev){
 }
 
 /* ---- limiti ---- */
-const COLS=[['wind','Mean wind km/h'],['gust','Gust km/h'],['rain','Rain mm/h'],['vis','Vis. min m'],['ceil','Cloud base min m'],['tmin','T min °C'],['tmax','T max °C'],['da','Density alt. max m'],['p24','Rain 24 h max mm'],['soil','Soil max m³/m³']];
+const COLS=[['wind','Mean wind kt'],['gust','Gust kt'],['rain','Rain mm/h'],['vis','Vis. min m'],['ceil','Cloud base min m'],['tmin','T min °C'],['tmax','T max °C'],['da','Density alt. max m'],['p24','Rain 24 h max mm'],['soil','Soil max m³/m³']];
 function renderLimits(){
   const el=$('limits');if(el.dataset.built==='1'&&!el.dataset.dirty)return;
   let h='<table class="lim"><thead><tr><th>Asset</th>'+COLS.map(c=>`<th>${c[1]}</th>`).join('')+'</tr></thead><tbody>';
@@ -946,7 +973,7 @@ function renderLimits(){
     for(const [k] of COLS){
       const v=a[k];const t=Core.tier(a,k);
       const off=!a.custom&&(((k==='p24'||k==='soil')&&a.cat!=='TERRA')||(k==='wind'&&a.cat==='TERRA'));
-      h+=`<td><div class="cell"><input type="number" step="any" data-a="${a.id}" data-k="${k}" value="${v==null?'':v}" placeholder="–"${off?' disabled':''}>${tierMark(t)}</div></td>`;
+      h+=`<td><div class="cell"><input type="number" step="any" data-a="${a.id}" data-k="${k}" value="${v==null?'':v}" placeholder="–"${off?' disabled':''}>${tierMark(t)}</div>${isWind(k)?`<div class="ms">${msHint(v)}</div>`:''}</td>`;
     }
     h+='</tr>';
   }
@@ -961,6 +988,7 @@ function renderLimits(){
     if(!b.dataset.arm){b.dataset.arm='1';b.textContent='Confirm?';setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;b.textContent='Delete';}},4000);return;}
     deleteCustom(b.dataset.del);
   }));
+  el.querySelectorAll('input[data-k]').forEach(inp=>{if(isWind(inp.dataset.k))inp.addEventListener('input',()=>{inp.closest('td').querySelector('.ms').textContent=msHint(parseFloat(inp.value));});});
   el.querySelectorAll('input[data-k]').forEach(inp=>inp.addEventListener('change',()=>{
     const a=assets.find(x=>x.id===inp.dataset.a),d=DEFAULTS.find(x=>x.id===inp.dataset.a),k=inp.dataset.k;
     const v=inp.value===''?null:parseFloat(inp.value);
@@ -988,9 +1016,11 @@ const NON_NEG=new Set(['wind','gust','rain','vis','ceil','p24','soil']);
 function parseNum(s){s=String(s).trim().replace(',','.');if(s==='')return null;return /^[+-]?\d+(\.\d+)?$/.test(s)?parseFloat(s):NaN;}
 function buildAddForm(){
   const cat=$('naCat');cat.innerHTML=CAT_ORDER.map(c=>`<option value="${c}">${esc(Core.CAT_LABEL[c])}</option>`).join('');
-  $('naLims').innerHTML=COLS.map(([k,l])=>`<div><label for="na_${k}">${esc(l)}</label><input id="na_${k}" data-k="${k}" type="text" autocomplete="off" placeholder="–"${NON_NEG.has(k)&&k!=='da'?' inputmode="decimal"':''}></div>`).join('');
+  $('naLims').innerHTML=COLS.map(([k,l])=>`<div><label for="na_${k}">${esc(l)}</label><input id="na_${k}" data-k="${k}" type="text" autocomplete="off" placeholder="–"${NON_NEG.has(k)&&k!=='da'?' inputmode="decimal"':''}>${isWind(k)?`<div class="ms" id="ms_${k}"></div>`:''}</div>`).join('');
+  for(const k of ['wind','gust'])$('na_'+k).addEventListener('input',formMs);
   fillFromSelect();
 }
+function formMs(){for(const k of ['wind','gust'])$('ms_'+k).textContent=msHint(parseNum($('na_'+k).value));}
 function fillFromSelect(){
   const f=$('naFrom'),keep=f.value;
   let h='<option value="">— none (empty fields) —</option>',c='';
@@ -1001,8 +1031,9 @@ function applyTemplate(){
   const a=assets.find(x=>x.id===$('naFrom').value);
   for(const k of Core.LIMIT_FIELDS)$('na_'+k).value=a&&a[k]!=null?String(a[k]):'';
   if(a)$('naCat').value=a.cat;
+  formMs();
 }
-function resetAddForm(){lookup.seq++;lookup.hit=null;lookup.props=[];$('naProps').innerHTML='';$('naHitsBox').style.display='none';$('naLookMsg').textContent='';$('naWeb').innerHTML='';$('naName').value='';$('naNote').value='';$('naFrom').value='';$('naCat').value='UAV';for(const k of Core.LIMIT_FIELDS)$('na_'+k).value='';$('naMsg').textContent='';$('naMsg').className='msg';}
+function resetAddForm(){lookup.seq++;lookup.hit=null;lookup.props=[];$('naProps').innerHTML='';$('naHitsBox').style.display='none';$('naLookMsg').textContent='';$('naWeb').innerHTML='';$('naName').value='';$('naNote').value='';$('naFrom').value='';$('naCat').value='UAV';for(const k of Core.LIMIT_FIELDS)$('na_'+k).value='';formMs();$('naMsg').textContent='';$('naMsg').className='msg';}
 function afterAssetsChanged(){sortAssets();if(!assets.some(a=>a.id===state.assetId))state.assetId=assets[0].id;buildAssetSelect();fillFromSelect();$('limits').dataset.dirty='1';renderLimits();render();}
 /* ---- ricerca online dei limiti (Wikipedia) ---- */
 const WIKI={en:'https://en.wikipedia.org/w/api.php',it:'https://it.wikipedia.org/w/api.php'};
@@ -1035,8 +1066,8 @@ function showProps(){
   if(!props.length){box.innerHTML=`<p class="small">No numerical weather limits (wind, gusts, temperature, rain) found on the page “${esc(h.title)}”. This often happens with military equipment. Try the web search for the datasheet below or enter the values by hand.</p>`;return;}
   let t=`<p class="small"><b>Proposals found</b> in <a href="${esc(wikiUrl(h))}" target="_blank" rel="noopener noreferrer">${esc(h.title)}</a> (Wikipedia ${esc(h.lang)}). For each parameter the most restrictive value is already ticked; untick whatever does not convince you.</p>`;
   props.forEach((p,i)=>{
-    const lab=(COLS.find(c=>c[0]===p.k)||[p.k,p.k])[1],u=p.k==='tmin'||p.k==='tmax'?'°C':p.k==='rain'?'mm/h':'km/h';
-    t+=`<label class="pr"><input type="checkbox" data-p="${i}"${p.sel?' checked':''}><span><b>${esc(lab.replace(/\s+(km\/h|mm\/h|°C)$/,''))}: ${p.v} ${u}</b>${/km\/h|°C|mm\/h/.test(p.raw)?'':` (from ${esc(p.raw)})`}<span class="small">«${esc(p.snip)}»</span></span></label>`;
+    const lab=(COLS.find(c=>c[0]===p.k)||[p.k,p.k])[1],u=p.k==='tmin'||p.k==='tmax'?'°C':p.k==='rain'?'mm/h':'kt';
+    t+=`<label class="pr"><input type="checkbox" data-p="${i}"${p.sel?' checked':''}><span><b>${esc(lab.replace(/\s+(kt|mm\/h|°C)$/,''))}: ${isWind(p.k)?windLim(p.v):p.v+' '+u}</b>${/(kn|kts?|knots?|nodi|nodo|°\s*C|mm.*)$/i.test(p.raw)?'':` (from ${esc(p.raw)})`}<span class="small">«${esc(p.snip)}»</span></span></label>`;
   });
   t+='<div class="row"><button id="naApply" type="button">Insert the selected values into the form</button></div>';
   box.innerHTML=t;
@@ -1048,6 +1079,7 @@ function applyProps(){
   const ks=Object.keys(chosen);const msg=$('naLookMsg');
   if(!ks.length){msg.className='msg err';msg.textContent='No value selected.';return;}
   for(const k of ks)$('na_'+k).value=String(chosen[k].v);
+  formMs();
   if(!$('naNote').value.trim()&&lookup.hit)$('naNote').value=`From Wikipedia (${lookup.hit.lang}): “${lookup.hit.title.slice(0,60)}”. Values to be checked against the manual.`;
   msg.className='msg';msg.textContent=`Inserted ${ks.length} values into the fields: check them and press “Save and select”.`;
 }
@@ -1112,7 +1144,7 @@ function deleteCustom(id){
 }
 function exportCustom(){
   const c=assets.filter(a=>a.custom).map(a=>{const o=customOf(a);delete o.id;return o;});
-  $('exch').value=JSON.stringify({meteoOps:2,custom:c},null,1);
+  $('exch').value=JSON.stringify({meteoOps:3,windUnit:'kt',custom:c},null,1);
   const m=$('exMsg');m.className='msg';
   if(!c.length){m.textContent='You have no added assets yet: the text is empty.';return;}
   $('exch').focus();$('exch').select();
@@ -1123,8 +1155,10 @@ function importCustom(){
   let j;try{j=JSON.parse($('exch').value);}catch(e){m.textContent='The text is not valid JSON: paste exactly the exported text.';return;}
   const list=Array.isArray(j)?j:(j&&Array.isArray(j.custom)?j.custom:null);
   if(!list){m.textContent='Format not recognized.';return;}
+  const old=j.windUnit!=='kt';   // testi esportati dalle versioni precedenti: vento in km/h
   let ok=0,skip=0;
-  for(const c of list){
+  for(let c of list){
+    if(old&&c&&c.limits&&typeof c.limits==='object')c=Object.assign({},c,{limits:Core.kmhLimitsToKt(c.limits)});
     const a=cleanCustom(c,false);
     const fd=a?Core.findAsset(a.name,assets):null;
     if(!a||(fd&&fd.via!=='sibling')||assets.some(x=>x.name.toLowerCase()===a.name.toLowerCase())||assets.filter(x=>x.custom).length>=MAX_CUSTOM){skip++;continue;}
@@ -1132,7 +1166,7 @@ function importCustom(){
   }
   const saved=save();afterAssetsChanged();
   m.className=saved?'msg':'msg err';
-  m.textContent=`Imported ${ok}, skipped ${skip} (name already present, invalid data or limit of ${MAX_CUSTOM} reached).${saved?'':' Warning: this browser does not allow saving them.'}`;
+  m.textContent=`Imported ${ok}, skipped ${skip} (name already present, invalid data or limit of ${MAX_CUSTOM} reached).${saved?'':' Warning: this browser does not allow saving them.'}${old&&ok?' Wind converted from km/h to kt.':''}`;
 }
 
 /* ---- rapporto PDF ---- */
@@ -1165,7 +1199,7 @@ function buildReport(){
   if(d.det.elevation!=null&&d.loc.elev!=null&&Math.abs(d.det.elevation-d.loc.elev)>150)doc.text(`Warning: elevation of the forecast point (${Math.round(d.det.elevation)} m) differs from the elevation of the location (${Math.round(d.loc.elev)} m): in complex terrain the values may differ from local conditions.`,{size:8,color:PCOL.ink[1],after:4});
   // limiti dell'asset
   doc.heading(`Limits of the asset: ${a.name}`);
-  const lr=COLS.filter(([c])=>a[c]!=null).map(([c,l])=>{const t=Core.tier(a,c);return [l,String(a[c]),`${t==='D'?'‡':t} – ${TIER_TXT[t]||''}`];});
+  const lr=COLS.filter(([c])=>a[c]!=null).map(([c,l])=>{const t=Core.tier(a,c);return [l,isWind(c)?windLim(a[c]):String(a[c]),`${t==='D'?'‡':t} – ${TIER_TXT[t]||''}`];});
   doc.table([{t:'Parameter',w:170},{t:'Limit',w:80,a:'r'},{t:'Data reliability',w:265}],lr,{size:8,after:2});
   if(a.note)doc.text(a.note,{size:7.5,color:PCOL.grey,after:2});
   for(const r of (a.src||[])){const R=Core.REFS[r];if(R)doc.text(`[${R.t}] ${R.label} – ${R.url}`,{size:7,color:PCOL.grey});}
@@ -1201,7 +1235,7 @@ function buildReport(){
     const x=det.hours[i],e=ev.perHour[i-w.i0],ce=Core.ceilEst(x);
     hr.push([fmtZ(x.t),x.temp==null?'–':x.temp.toFixed(1),`${wind(x.wind)} ${card(x.dir)}`,wind(x.gust),x.pr==null?'–':x.pr.toFixed(1),x.p24==null?'–':String(x.p24),x.vis==null?'–':(x.vis/1000).toFixed(1),ce==null?'–':(ce===Infinity?'clear':String(Math.round(ce))),wmo(x.code),e.status===null?{s:'n/a',bg:[0.89,0.91,0.93]}:{s:STXT[e.status],bg:PCOL.s[e.status],b:true}]);
   }
-  doc.table([{t:'Time Z',w:50},{t:'T °C',w:28,a:'r'},{t:'Wind',w:84},{t:'Gust',w:58},{t:'Rain mm/h',w:52,a:'r'},{t:'24 h mm',w:40,a:'r'},{t:'Vis. km',w:34,a:'r'},{t:'Cloud base m',w:52,a:'r'},{t:'Weather',w:60},{t:'Status',w:57}],hr,{size:7});
+  doc.table([{t:'Time Z',w:48},{t:'T °C',w:28,a:'r'},{t:'Wind',w:88},{t:'Gust',w:66},{t:'Rain mm/h',w:52,a:'r'},{t:'24 h mm',w:40,a:'r'},{t:'Vis. km',w:34,a:'r'},{t:'Cloud base m',w:54,a:'r'},{t:'Weather',w:50},{t:'Status',w:57}],hr,{size:7});
   doc.heading('Method and warnings');
   doc.text('Hourly assessment: RED if the limit is exceeded; YELLOW if the value is within 25% of the limit (50% for rain in the ground maneuver); GREEN otherwise. The final outcome combines the main forecast with the probability computed over the ensemble members. The data are model forecasts, not observations: they do not replace the official meteorological service or the operator’s judgement. Location and coordinates were sent to Open-Meteo (coordinates rounded to 0.1° unless set otherwise). Reliability levels of the limits: A manufacturer or official document · B trade press or aggregator · C indirect indication · ‡ unverified · U set by the user.',{size:8});
   return doc;
@@ -1254,11 +1288,12 @@ async function copy(){
 /* ---- metodo ---- */
 $('method').innerHTML=`<ol>
 <li><b>Data</b>: hourly forecast from a numerical model (Open-Meteo) for the chosen point: mean wind and gust at 10 m, precipitation, visibility, temperature, dew point, pressure, low cloud cover, weather code (thunderstorms, freezing precipitation). These are model forecasts, not observations: they do not replace METAR/TAF or the military meteorological service.</li>
+<li><b>Wind units</b>: knots (kt) for forecasts, limits and calculations, with the value in metres per second (m/s) alongside. Data are requested from the weather service in knots; if they arrive in another unit they are converted.</li>
 <li><b>Hourly assessment</b>: each parameter is compared with the asset’s limit. <b>RED</b> if the limit is exceeded; <b>YELLOW</b> if the value is within 25% of the limit (50% for rain in the ground maneuver, as in the original app); <b>GREEN</b> otherwise. The window outcome is the worst of the hours included (start and end included).</li>
 <li><b>Probability</b>: the same assessment is repeated on each ensemble member (perturbed forecasts). The probability is the share of members that exceed at least one limit in the window, not a fixed band. The verbal bands “Unlikely 15–29%”, “Likely 55–69%”, “Very Likely 70–85%” are those of the original app; the others are an extension to be confirmed against your own scale.</li>
 <li><b>Final outcome</b>: RED if the main forecast is red or P(exceedance) ≥ 50%; YELLOW if it is yellow, or P(exceedance) ≥ 20%, or P(at least marginal) ≥ 50%; otherwise GREEN.</li>
 <li><b>Parameters added</b> compared with the original app: gusts, visibility, estimated cloud base, thunderstorms, freezing precipitation, possible icing, 24 h cumulative rain and soil moisture (ground maneuver), density altitude. Their limits are generic and not validated (‡).</li>
-<li><b>Asset limits</b>: researched in manufacturer datasheets, official manuals and trade press (levels A, B, C in the limits table, with links). Where no public figure exists the value stays that of the original app or generic and carries the ‡ marker. Compared with the original app, the limits of Bramor C4EYE (43 km/h), Strix-C (25 km/h), ScanEagle (55 km/h) and CH-47 (83 km/h) were lowered and cargo airdrop was split into three cases. Manufacturer limits are design or certification values: the operational decision rests with whoever holds the manual and is responsible for the employment.</li>
+<li><b>Asset limits</b>: researched in manufacturer datasheets, official manuals and trade press (levels A, B, C in the limits table, with links). Where no public figure exists the value stays that of the original app or generic and carries the ‡ marker. Compared with the original app, the limits of Bramor C4EYE (23.3 kt), Strix-C (13.4 kt), ScanEagle (30 kt) and CH-47 (45 kt) were lowered and cargo airdrop was split into three cases. Manufacturer limits are design or certification values: the operational decision rests with whoever holds the manual and is responsible for the employment.</li>
 <li><b>Catalogue</b>: the assets in the catalogue are researched with a fixed process: name variants (spelling, hyphen, space, trademark, former name) and sibling aircraft not to be confused; manufacturer; the manufacturer’s datasheet and press releases; sector pages only to confirm. Each limit carries its source and level: A published by the manufacturer, C demonstrated condition or indirect source, D generic. Where the manufacturer does not publish a figure, the field stays generic or empty.</li>
   <li><b>OPSEC</b>: location and coordinates are sent to external servers (Open-Meteo, GeoNames); if you use the online lookup for a new asset, its name is sent to Wikipedia. By default coordinates are rounded to 0.1°; do not enter sensitive positions if the network or regulations do not allow it.</li>
 </ol>`;

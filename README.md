@@ -35,6 +35,7 @@ Type a place name, coordinates (decimal, degrees-minutes-seconds) or an MGRS gri
 - **Weather data:** [Open-Meteo](https://open-meteo.com/) (forecast, ensemble and geocoding APIs). Data are under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (Creative Commons Attribution 4.0 – attribution is shown in the app). The free API is for **non-commercial use only** (under 10,000 calls per day); commercial use needs a paid Open-Meteo plan. Check [their terms](https://open-meteo.com/en/terms) for your use. Geocoding is based on GeoNames.
 - **Asset limits:** taken from manufacturer and trade sources, each with its link, retrieval date and level (see `db/assets_db.json`). The database holds short findings and links, not copied datasheets.
 - **Optional online lookup:** when you ask the app to look up a new asset it queries Wikipedia and offers search links; you review and enter the values yourself.
+- **Wind units:** knots (kt) everywhere, with metres per second (m/s) alongside. Forecasts are requested in knots and converted if the service answers in another unit; limits saved or exported by earlier versions (km/h) are converted automatically.
 - **Privacy:** the place and the coordinates you enter (rounded to 0.1° by default) are sent to Open-Meteo to get the forecast. There is no analytics and no server of our own. Custom assets, limits and settings stay in your browser (local storage).
 
 ## Limits database
@@ -78,6 +79,8 @@ App web in un solo file che confronta le **previsioni meteo** (modello e ensembl
 > **Software beta, fornito «così com'è», senza alcuna garanzia.** È solo **supporto decisionale**: non sostituisce il servizio meteorologico ufficiale, i manuali del costruttore, le norme applicabili né il giudizio dell'operatore, e **non va usato come unica base per decisioni che riguardano la sicurezza di persone o mezzi.** Le previsioni sono output di modelli e possono essere errate. **Molti limiti non sono verificati** (livello ‡): controllali sempre sulla documentazione ufficiale del tuo mezzo. Gli autori non rispondono di alcun uso del software o dei suoi dati.
 
 **Uso:** apri `index.html` (o il sito GitHub Pages) e scegli la lingua, oppure apri `meteo_ops.html` in un browser. Inserisci località, coordinate o MGRS, scegli l'assetto, l'inizio e la durata, poi premi **Analizza**. Puoi aggiungere assetti e modificare i limiti: restano **solo nel tuo browser**.
+
+**Unità del vento:** nodi (kt), con i metri al secondo (m/s) accanto. I limiti salvati o esportati dalle versioni precedenti (km/h) sono convertiti automaticamente.
 
 **Dati:** meteo da [Open-Meteo](https://open-meteo.com/) (licenza CC BY 4.0, API gratuita solo per uso **non commerciale**; per uso commerciale serve un piano a pagamento). La località e le coordinate (arrotondate a 0,1°) sono inviate a Open-Meteo per ottenere la previsione. I limiti hanno fonte, data e livello A–D (vedi tabella sopra) in `db/assets_db.json`.
 
