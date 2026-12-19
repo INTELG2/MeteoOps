@@ -80,7 +80,7 @@ M("label:'UAS Vision – ScanEagle 3, recupero con vento al traverso'","label:'U
 M("label:'GEO-matching – scheda C-Astral Bramor C4EYE (dati del costruttore)'","label:'GEO-matching – C-Astral Bramor C4EYE listing (manufacturer data)'")
 M("label:'Army Technology – scheda Strix-C (Alpi Aviation)'","label:'Army Technology – Strix-C datasheet (Alpi Aviation)'")
 M("label:'NHIndustries – pagina NH90 (inviluppo di volo)'","label:'NHIndustries – NH90 page (flight envelope)'")
-M("label:'Defense Industry Daily – NH90 (avviamento con raffiche fino a circa 110 km/h)'","label:'Defense Industry Daily – NH90 (starting with gusts up to about 110 km/h)'")
+M("label:'Defense Industry Daily – NH90 (avviamento con raffiche fino a circa 59 kt, 110 km/h nella fonte)'","label:'Defense Industry Daily – NH90 (starting with gusts up to about 59 kt, 110 km/h in the source)'")
 M("label:'US Army TM 1-1520-240-10 (CH-47D) – limiti di avviamento'","label:'US Army TM 1-1520-240-10 (CH-47D) – starting limits'")
 M("label:'US Army TM 1-1520-238-10 (AH-64) – avvio/arresto rotore, vento massimo 45 kt'","label:'US Army TM 1-1520-238-10 (AH-64) – rotor start/stop, maximum wind 45 kt'")
 M("label:'Schede di studio sul manuale UH-60 (avvio/arresto rotore 45 kt)'","label:'Study flashcards on the UH-60 manual (rotor start/stop 45 kt)'")
@@ -98,25 +98,25 @@ M(r"""'Nessun limite numerico pubblico trovato. Valori dell\'app originale o gen
   "'No public numerical limit found. Values from the original app or generic, unverified: replace them with those in the unit’s manual or datasheet.'")
 M(r"""'Dottrina US Army per l\'addestramento (FM 90-26): verificare le norme nazionali e dell\'ente. '""","'US Army training doctrine (FM 90-26): check national and unit regulations. '")
 M("'La scheda del costruttore non riporta limiti di vento, pioggia o temperatura. Valori non verificati.'","'The manufacturer’s datasheet gives no wind, rain or temperature limits. Values unverified.'")
-M(r"""'Vento massimo 12 m/s (43 km/h), temperatura da −25 a +50 °C, umidità massima 95%, quota massima 5000 m. L\'app originale usava 55 km/h. La raffica è posta uguale al limite di vento (assunzione prudente).'""",
-  "'Maximum wind 12 m/s (43 km/h), temperature from −25 to +50 °C, maximum humidity 95%, maximum altitude 5000 m. The original app used 55 km/h. Gust is set equal to the wind limit (conservative assumption).'")
-M(r"""'La scheda pubblicata indica vento fino a 25 km/h; l\'app originale usava 40 km/h. La raffica è posta uguale al vento (assunzione prudente).'""",
-  "'The published datasheet gives wind up to 25 km/h; the original app used 40 km/h. Gust is set equal to the wind limit (conservative assumption).'")
+M(r"""'Vento massimo 12 m/s (23,3 kt), temperatura da −25 a +50 °C, umidità massima 95%, quota massima 5000 m. L\'app originale usava 29,7 kt (15,3 m/s). La raffica è posta uguale al limite di vento (assunzione prudente).'""",
+  "'Maximum wind 12 m/s (23.3 kt), temperature from −25 to +50 °C, maximum humidity 95%, maximum altitude 5000 m. The original app used 29.7 kt (15.3 m/s). Gust is set equal to the wind limit (conservative assumption).'")
+M(r"""'La scheda pubblicata indica vento fino a 13,4 kt (6,9 m/s; nella fonte 25 km/h); l\'app originale usava 21,6 kt (11,1 m/s). La raffica è posta uguale al vento (assunzione prudente).'""",
+  "'The published datasheet gives wind up to 13.4 kt (6.9 m/s; 25 km/h in the source); the original app used 21.6 kt (11.1 m/s). Gust is set equal to the wind limit (conservative assumption).'")
 M("'Nessuna fonte trovata per questa designazione: servono scheda tecnica o costruttore. '","'No source found for this designation: a datasheet or the manufacturer is needed. '")
-M(r"""'Il costruttore indica vento 0–30 kt con raffiche di 10 kt (letto come raffica massima di 40 kt = 74 km/h) e temperatura da −20 a +45 °C. I dati valgono per la configurazione con kit VTOL FLARES; con catapulta e recupero SkyHook il vento al traverso in recupero può essere più basso (10–15 kt, fonte C). L\'app originale usava 65 km/h.'""",
-  "'The manufacturer gives wind 0–30 kt with gusts of 10 kt (read as a maximum gust of 40 kt = 74 km/h) and temperature from −20 to +45 °C. The data apply to the configuration with the VTOL FLARES kit; with catapult launch and SkyHook recovery the crosswind limit in recovery may be lower (10–15 kt, source C). The original app used 65 km/h.'")
+M(r"""'Il costruttore indica vento 0–30 kt con raffiche di 10 kt (letto come raffica massima di 40 kt = 20,6 m/s) e temperatura da −20 a +45 °C. I dati valgono per la configurazione con kit VTOL FLARES; con catapulta e recupero SkyHook il vento al traverso in recupero può essere più basso (10–15 kt, fonte C). L\'app originale usava 35,1 kt (18,1 m/s).'""",
+  "'The manufacturer gives wind 0–30 kt with gusts of 10 kt (read as a maximum gust of 40 kt = 20.6 m/s) and temperature from −20 to +45 °C. The data apply to the configuration with the VTOL FLARES kit; with catapult launch and SkyHook recovery the crosswind limit in recovery may be lower (10–15 kt, source C). The original app used 35.1 kt (18.1 m/s).'")
 M("'La scheda Leonardo non riporta limiti meteo (solo tangenza 6000 m in atmosfera standard). Valori non verificati.'","'The Leonardo datasheet gives no weather limits (only a 6000 m service ceiling in standard atmosphere). Values unverified.'")
-M("'Costruttore: da −40 a +50 °C, ghiaccio continuo secondo Def Stan 00-970. Vento: la stampa tecnica riporta avviamento e arresto con raffiche fino a circa 110 km/h; resta 80 km/h (valore originale, più prudente, non verificato).'",
-  "'Manufacturer: from −40 to +50 °C, continuous icing per Def Stan 00-970. Wind: trade press reports starting and stopping with gusts up to about 110 km/h; the value stays at 80 km/h (original value, more conservative, unverified).'")
-M(r"""'Avvio e arresto rotore: 45 kt (83 km/h) da qualsiasi direzione (CH-47F, schede di studio; il manuale CH-47D rimanda a un diagramma senza numero nel testo). L\'app originale usava 90 km/h, oltre questo limite. Avviamento motori con vento in coda max 10 kt, APU max 25 kt (manuale, A). È un limite a terra, non di volo.'""",
-  "'Rotor start and stop: 45 kt (83 km/h) from any direction (CH-47F, study flashcards; the CH-47D manual refers to a diagram with no number in the text). The original app used 90 km/h, above this limit. Engine start with tailwind max 10 kt, APU max 25 kt (manual, A). This is a ground limit, not a flight limit.'")
-M("'Avvio e arresto rotore: 45 kt (83 km/h) (UH-60, schede di studio; stesso valore nel manuale AH-64). Resta 80 km/h, arrotondato per difetto. È un limite a terra. Volo laterale o indietro contro vento: vento più velocità max 45 kt (35 con serbatoi esterni).'",
-  "'Rotor start and stop: 45 kt (83 km/h) (UH-60, study flashcards; same value in the AH-64 manual). The value stays at 80 km/h, rounded down. This is a ground limit. Sideward or rearward flight against the wind: wind plus speed max 45 kt (35 with external tanks).'")
-M("'Personale: 13 kt, raffiche degli ultimi 10 minuti incluse.'","'Personnel: 13 kt, including gusts over the last 10 minutes.'")
-M(r"""'Materiale senza dispositivi di sgancio rapido a terra (GQD, Ground Quick Disconnect): 13 kt. L\'app originale usava 31 km/h per tutto il materiale.'""",
-  "'Cargo without ground quick-release devices (GQD, Ground Quick Disconnect): 13 kt. The original app used 31 km/h for all cargo.'")
-M("'Materiale con GQD: 17 kt (31 km/h).'","'Cargo with GQD: 17 kt (31 km/h).'")
-M("'Container Delivery System (CDS) con paracadute G-13/14: 20 kt (37 km/h).'","'Container Delivery System (CDS) with G-13/14 parachutes: 20 kt (37 km/h).'")
+M("'Costruttore: da −40 a +50 °C, ghiaccio continuo secondo Def Stan 00-970. Vento: la stampa tecnica riporta avviamento e arresto con raffiche fino a circa 59 kt (30,6 m/s; nella fonte 110 km/h); resta 43 kt (22,1 m/s, valore originale, più prudente, non verificato).'",
+  "'Manufacturer: from −40 to +50 °C, continuous icing per Def Stan 00-970. Wind: trade press reports starting and stopping with gusts up to about 59 kt (30.6 m/s; 110 km/h in the source); the value stays at 43 kt (22.1 m/s, original value, more conservative, unverified).'")
+M(r"""'Avvio e arresto rotore: 45 kt (23,2 m/s) da qualsiasi direzione (CH-47F, schede di studio; il manuale CH-47D rimanda a un diagramma senza numero nel testo). L\'app originale usava 48,6 kt (25 m/s), oltre questo limite. Avviamento motori con vento in coda max 10 kt, APU max 25 kt (manuale, A). È un limite a terra, non di volo.'""",
+  "'Rotor start and stop: 45 kt (23.2 m/s) from any direction (CH-47F, study flashcards; the CH-47D manual refers to a diagram with no number in the text). The original app used 48.6 kt (25 m/s), above this limit. Engine start with tailwind max 10 kt, APU max 25 kt (manual, A). This is a ground limit, not a flight limit.'")
+M("'Avvio e arresto rotore: 45 kt (23,2 m/s) (UH-60, schede di studio; stesso valore nel manuale AH-64). Resta 43 kt (22,1 m/s), valore originale, più prudente. È un limite a terra. Volo laterale o indietro contro vento: vento più velocità max 45 kt (35 con serbatoi esterni).'",
+  "'Rotor start and stop: 45 kt (23.2 m/s) (UH-60, study flashcards; same value in the AH-64 manual). The value stays at 43 kt (22.1 m/s), the original, more conservative value. This is a ground limit. Sideward or rearward flight against the wind: wind plus speed max 45 kt (35 with external tanks).'")
+M("'Personale: 13 kt (6,7 m/s), raffiche degli ultimi 10 minuti incluse.'","'Personnel: 13 kt (6.7 m/s), including gusts over the last 10 minutes.'")
+M(r"""'Materiale senza dispositivi di sgancio rapido a terra (GQD, Ground Quick Disconnect): 13 kt (6,7 m/s). L\'app originale usava 16,7 kt per tutto il materiale.'""",
+  "'Cargo without ground quick-release devices (GQD, Ground Quick Disconnect): 13 kt (6.7 m/s). The original app used 16.7 kt for all cargo.'")
+M("'Materiale con GQD: 17 kt (8,7 m/s).'","'Cargo with GQD: 17 kt (8.7 m/s).'")
+M("'Container Delivery System (CDS) con paracadute G-13/14: 20 kt (10,3 m/s).'","'Container Delivery System (CDS) with G-13/14 parachutes: 20 kt (10.3 m/s).'")
 # ---- etichette del core ----
 M("`Coordinate ${lat.toFixed(4)}","`Coordinates ${lat.toFixed(4)}")
 M("'Vento medio (10 m)'","'Mean wind (10 m)'")

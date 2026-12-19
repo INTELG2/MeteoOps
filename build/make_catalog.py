@@ -44,7 +44,7 @@ for a in db['assets']:
         for r in x.get('src',[]):
             if r not in src:bad(f'{k}: fonte {r} inesistente')
         if 'ft' in x and v!=math.floor(x['ft']*0.3048/10)*10:bad(f'{k}: {x["ft"]} ft non corrisponde a {v} m (arrotondamento per difetto a 10 m)')
-        if 'kt' in x and v!=math.floor(x['kt']*1.852):bad(f'{k}: {x["kt"]} kt non corrisponde a {v} km/h (arrotondamento per difetto)')
+        if 'kt' in x and v!=x['kt']:bad(f'{k}: {x["kt"]} kt non corrisponde a {v} (vento e raffica sono in nodi)')
     for k in a.get('not_published',[]):
         if k in a.get('limits',{}):bad(f'{k}: dichiarato non pubblicato ma presente')
     n=a.get('note',{})
